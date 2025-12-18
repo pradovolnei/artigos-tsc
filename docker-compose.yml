@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  mysql_db:
+    image: mysql:8.0
+    container_name: mysql_articles_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  app:
+    build: .
+    container_name: articles_api
+    depends_on:
+      - mysql_db
+    ports:
+      - "3000:3000"
+    environment:
+      # Variáveis de ambiente da aplicação (serão lidas do .env)
+      # DB_HOST, DB_USER, etc.
+      # JWT_SECRET, JWT_EXPIRATION
+      # O NestJS consegue ler as variáveis de ambiente no container se configurarmos corretamente o ConfigModule.
+      # Neste exemplo, estamos mapeando as variáveis do host para o container.
+      DB_HOST: mysql_db # Nome do serviço do banco de dados no docker-compose
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION} # e.g., 3600s
+    command: sh -c "npm install && npm run start:dev" # Garante que as dependências estejam instaladas e inicia o app
+
+volumes:
+  mysql_data:
